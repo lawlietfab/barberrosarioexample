@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barber Rosario | Turnos online</title>
+<meta name="description" content="Reservá tu turno en Barber Rosario: elegí servicio, profesional, día y horario en segundos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2eee4; --surface:#fbf9f4; --soft:#ebe6d9; --border:#d8d1bf;
+  --ink:#15181d; --muted:#666a70; --brand:#1c2f55; --brand-ink:#fff; --pole:#c8372d;
+  --warn:#b42318; --warn-bg:#fdecea; --ok:#2f7d4f;
+  --shadow:0 1px 0 rgba(21,24,29,.04),0 14px 30px -12px rgba(21,24,29,.18); --r:16px;
+  --head:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0f1217; --surface:#171b22; --soft:#1f242d; --border:#2c323d;
+    --ink:#f2eee4; --muted:#98a0ac; --brand:#8fb0f0; --brand-ink:#0b1020; --pole:#e0584d;
+    --warn:#ff8a80; --warn-bg:rgba(255,138,128,.1); --ok:#5fd08a;
+    --shadow:0 14px 30px -12px rgba(0,0,0,.6);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:clamp(12px,3vw,32px);line-height:1.45}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pole);outline-offset:2px}
+.shell{max-width:1100px;margin:0 auto;display:grid;gap:20px}
+
+/* Cabecera con poste de barbero */
+.topbar{position:relative;overflow:hidden;background:var(--ink);color:var(--bg);border-radius:var(--r);padding:26px clamp(18px,4vw,32px) 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;box-shadow:var(--shadow)}
+.topbar::before{content:"";position:absolute;inset:0 0 auto;height:8px;background:repeating-linear-gradient(-45deg,var(--pole) 0 14px,#f2eee4 14px 28px,#2f4d8a 28px 42px,#f2eee4 42px 56px)}
+.brand-wrap{display:flex;align-items:center;gap:16px}
+.mark{width:58px;height:58px;border-radius:50%;background:var(--bg);color:var(--ink);font-family:var(--head);font-weight:700;font-size:26px;display:grid;place-items:center;flex-shrink:0;box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--pole)}
+.brand-wrap h1{font-family:var(--head);font-weight:700;font-size:clamp(30px,5vw,42px);line-height:1;letter-spacing:.5px}
+.brand-wrap p{font-size:14px;opacity:.75;margin-top:6px}
+.top-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.status{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.dot{width:9px;height:9px;border-radius:50%;background:#9ca3af}
+.status.open .dot{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.25)}
+.ig{font-size:13px;font-weight:700;color:inherit;text-decoration:none;padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.3)}
+.ig:hover{background:rgba(255,255,255,.12)}
+
+/* Layout */
+.layout{display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:920px){.layout{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.sidebar{position:sticky;top:22px;order:2}.steps-grid{order:1}}
+.steps-grid{display:grid;gap:16px;min-width:0;counter-reset:step}
+
+/* Ticket */
+.summary-card{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-top:6px solid var(--pole);border-radius:var(--r);padding:22px 20px;box-shadow:var(--shadow);display:grid;gap:16px}
+.sum-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.sum-top span:first-child{font-family:var(--head);font-size:22px;color:var(--ink);letter-spacing:.4px}
+.progress{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--pole);transition:width .3s ease}
+.sum-list{display:grid;gap:11px}
+.sum-row{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding-bottom:10px;border-bottom:1px solid var(--soft)}
+.sum-row:last-child{border-bottom:none;padding-bottom:0}
+.sum-row span{color:var(--muted)}
+.sum-row b{text-align:right;max-width:62%;font-weight:700}
+.sum-total{position:relative;display:flex;justify-content:space-between;align-items:baseline;padding-top:16px;border-top:2px dashed var(--border);margin-top:4px}
+.sum-total::before,.sum-total::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--border)}
+.sum-total::before{left:-30px}.sum-total::after{right:-30px}
+.sum-total span{font-size:13px;color:var(--muted);font-weight:600}
+.sum-total b{font-family:var(--head);font-size:38px;font-weight:700;line-height:1}
+.btn{padding:13px 18px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);font-weight:700;font-size:14px;transition:transform .12s,border-color .15s,filter .15s}
+.btn:hover{border-color:var(--ink)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);width:100%;font-size:15px;padding:15px}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:12.5px;color:var(--muted)}
+
+/* Tarjetas de pasos */
+.card{counter-increment:step;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);display:grid;gap:16px;min-width:0;transition:border-color .2s,box-shadow .2s}
+.card.alert-ring{border-color:var(--warn);box-shadow:0 0 0 4px var(--warn-bg)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2{display:flex;align-items:center;gap:12px;font-family:var(--head);font-weight:700;font-size:24px;letter-spacing:.3px;line-height:1}
+.card h2::before{content:counter(step);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:16px;flex-shrink:0}
+.card h2 small{font-family:"DM Sans",sans-serif;font-weight:500;color:var(--muted);font-size:13px;letter-spacing:0;text-transform:capitalize}
+.step-alert{display:none;padding:11px 14px;border-radius:12px;background:var(--warn-bg);border:1px solid var(--warn);color:var(--warn);font-size:13px;font-weight:700}
+.step-alert.show{display:block}
+
+/* Opciones */
+.opt{position:relative;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:14px;text-align:left;transition:border-color .15s,background .15s,transform .12s}
+.opt:hover{border-color:var(--border)}
+.opt[aria-pressed=true],.opt[aria-checked=true]{background:var(--surface);border-color:var(--brand);box-shadow:0 6px 16px -8px rgba(28,47,85,.5);animation:pick .2s}
+.opt[aria-pressed=true]::after,.opt[aria-checked=true]::after{content:"✓";position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-size:12px;font-weight:900;display:grid;place-items:center}
+@keyframes pick{from{transform:scale(.97)}}
+.services{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.service{display:flex;flex-direction:column;gap:6px;min-height:88px;justify-content:space-between}
+.service .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.service b{font-size:15px;line-height:1.25}
+.service .price{font-family:var(--head);font-weight:700;font-size:22px;line-height:1;color:var(--brand)}
+.service .dur{align-self:flex-start;font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);padding:3px 9px;border-radius:99px}
+.two-col{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:640px){.two-col{grid-template-columns:1fr 1fr}}
+.barbers,.pays{display:grid;gap:10px}
+.barber{display:flex;align-items:center;gap:12px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--head);font-weight:700;font-size:22px;flex-shrink:0}
+.opt[aria-pressed=true] .avatar{background:var(--pole);color:#fff}
+.barber b,.pay b{display:block;font-size:15px}
+.barber small,.pay small{font-size:12.5px;color:var(--muted)}
+
+/* Días y horarios */
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:70px;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.day{display:grid;justify-items:center;gap:3px;padding:12px 4px;border-radius:14px;background:var(--soft);border:2px solid transparent;text-align:center;transition:background .15s}
+.day:hover:not(:disabled){border-color:var(--border)}
+.day .dn{font-size:11px;color:var(--muted);text-transform:capitalize;font-weight:700}
+.day .dd{font-family:var(--head);font-size:28px;font-weight:700;line-height:1}
+.day .dc{font-size:10.5px;color:var(--ok);font-weight:700}
+.day[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.day[aria-pressed=true] .dn,.day[aria-pressed=true] .dc{color:inherit;opacity:.85}
+.day:disabled{opacity:.4;cursor:not-allowed;background:transparent;border:2px dashed var(--border)}
+.day.full .dc{color:var(--warn)}
+.slots{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.slot{padding:12px 6px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;transition:all .12s}
+.slot:hover{border-color:var(--ink);transform:translateY(-1px)}
+.slot[aria-pressed=true]{background:var(--pole);border-color:var(--pole);color:#fff}
+.empty{display:grid;gap:10px;padding:16px;border-radius:14px;background:var(--soft);border:1.5px dashed var(--border)}
+.empty[hidden]{display:none}
+.empty p{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{flex:1 1 140px}
+
+/* Formulario */
+.fields{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.field{display:grid;gap:6px;align-content:start}.field.full{grid-column:1/-1}
+.field label{font-size:13px;font-weight:700}
+.input{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg);font-size:15px;transition:border-color .15s,background .15s}
+.input:focus{border-color:var(--brand);background:var(--surface);outline:none}
+.input.bad{border-color:var(--warn)}
+.phone{display:flex;gap:8px}
+.prefix{display:grid;place-items:center;padding:0 14px;border-radius:12px;background:var(--soft);border:1.5px solid var(--border);font-weight:700;font-size:14px}
+.err{color:var(--warn);font-size:12px;min-height:0}
+
+/* Modal */
+dialog{margin:auto;border:none;border-radius:20px;padding:0;max-width:min(430px,92vw);width:100%;background:var(--surface);color:var(--ink);box-shadow:0 30px 70px rgba(0,0,0,.45);overflow:hidden}
+dialog::backdrop{background:rgba(10,12,16,.65);backdrop-filter:blur(3px)}
+.modal{padding:0 24px 24px;display:grid;gap:16px}
+.modal::before{content:"";height:8px;margin:0 -24px;background:repeating-linear-gradient(-45deg,var(--pole) 0 14px,#f2eee4 14px 28px,#2f4d8a 28px 42px,#f2eee4 42px 56px)}
+.check{width:54px;height:54px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:900;margin-top:8px;animation:pick .3s}
+.modal h2{font-family:var(--head);font-size:30px;line-height:1}
+footer{text-align:center;font-size:12.5px;color:var(--muted);padding:4px 0 8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="mark" id="logo">BR</div>
+      <div>
+        <h1 id="bizName">Barber Rosario</h1>
+        <p>Centro, Rosario · Reservá tu turno en segundos.</p>
+      </div>
+    </div>
+    <div class="top-meta">
+      <div class="status" id="status"><span class="dot"></span><span id="statusTxt"></span></div>
+      <a class="ig" id="ig" target="_blank" rel="noopener"></a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="summary-card">
+        <div class="sum-top"><span>Tu reserva</span><span id="tBiz">Barber Rosario</span></div>
+        <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+        <div class="sum-list">
+          <div class="sum-row"><span>Servicio</span><b id="sService">-</b></div>
+          <div class="sum-row"><span>Profesional</span><b id="sBarber">-</b></div>
+          <div class="sum-row"><span>Fecha</span><b id="sDate">-</b></div>
+          <div class="sum-row"><span>Pago</span><b id="sPay">-</b></div>
+        </div>
+        <div class="sum-total"><span>Total estimado</span><b id="sTotal">-</b></div>
+        <button class="btn primary" id="confirm" type="button" disabled>Confirmar turno</button>
+        <p class="hint" id="hint">Elegí un servicio para empezar.</p>
+      </div>
+    </aside>
+
+    <div class="steps-grid">
+      <section class="card" id="serviceCard">
+        <div class="card-head"><h2>Elegí tu servicio</h2><span class="hint">Precios en pesos</span></div>
+        <div class="step-alert" id="serviceAlert" role="alert">Primero elegí un servicio para continuar.</div>
+        <div class="services" id="services"></div>
+      </section>
+
+      <div class="two-col">
+        <section class="card"><h2>Profesional</h2><div class="barbers" id="barbers"></div></section>
+        <section class="card"><h2>Forma de pago</h2><div class="pays" id="pays" role="radiogroup" aria-label="Forma de pago"></div></section>
+      </div>
+
+      <section class="card">
+        <div class="card-head"><h2>Día y horario <small id="slotInfo"></small></h2></div>
+        <div class="days" id="days" role="group" aria-label="Días disponibles"></div>
+        <div class="slots" id="slots" role="group" aria-label="Horarios"></div>
+        <div class="empty" id="empty" hidden>
+          <strong>No quedan horarios este día</strong>
+          <p id="emptyTxt"></p>
+          <div class="actions">
+            <button class="btn" id="otherDay" type="button">Ver próximo día libre</button>
+            <button class="btn" id="waitBtn" type="button">Lista de espera</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Tus datos</h2>
+        <div class="fields">
+          <div class="field"><label for="name">Nombre y apellido</label><input class="input" id="name" autocomplete="name"><span class="err" id="nameErr"></span></div>
+          <div class="field"><label for="phone">WhatsApp</label><div class="phone"><span class="prefix">+54</span><input class="input" id="phone" type="tel" inputmode="numeric" placeholder="341 555 5555" autocomplete="tel-national"></div><span class="err" id="phoneErr"></span></div>
+          <div class="field full"><label for="note">Aclaración (opcional)</label><input class="input" id="note" placeholder="Ej: degradé medio, barba prolija"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>Ejemplo interactivo · Los horarios son simulados · @Fabed.web</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+  <div class="modal">
+    <div class="check" aria-hidden="true">✓</div>
+    <div>
+      <h2 id="dTitle">Turno listo para confirmar</h2>
+      <p class="hint">Enviá el mensaje por WhatsApp para que el local te lo reserve.</p>
+    </div>
+    <div class="sum-list" id="dRows"></div>
+    <div class="actions">
+      <button class="btn primary" id="dWa" type="button">Enviar por WhatsApp</button>
+      <button class="btn" id="dClose" type="button">Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const CONFIG = {
+  name: 'Barber Rosario', logo: 'BR', instagram: 'barberrosario', whatsapp: '5493410000000',
+  open: 9, close: 20, closedDays: [0], daysAhead: 14, fullDayIndex: 1,
+  services: [
+    { id:'corte', name:'Corte clásico / Fade', min:30, price:12000 },
+    { id:'combo', name:'Corte + Barba',        min:45, price:16500 },
+    { id:'barba', name:'Arreglo de barba',     min:20, price:8000  },
+    { id:'color', name:'Color / Reflejos',     min:90, price:28000 }
+  ],
+  barbers: [
+    { id:'tomas', name:'Tomás', role:'Fade y tijera',    slots:[600,690,900,990,1080,1140] },
+    { id:'mateo', name:'Mateo', role:'Barba y clásicos', slots:[570,660,840,960,1050] }
+  ],
+  pays: [
+    { id:'local',  name:'En el local',   desc:'Efectivo o tarjeta al llegar' },
+    { id:'transf', name:'Transferencia', desc:'Te pasamos el alias por WhatsApp' }
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const ars = n => '$' + n.toLocaleString('es-AR');
+const pad = n => String(n).padStart(2,'0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hm = m => `${pad(Math.floor(m/60))}:${pad(m%60)}`;
+const longDate = d => d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+const el = (tag, props={}, kids=[]) => { const e=Object.assign(document.createElement(tag),props); kids.forEach(k=>e.append(k)); return e; };
+
+const today = new Date(); today.setHours(0,0,0,0);
+const dates = Array.from({length:CONFIG.daysAhead},(_,i)=>{const d=new Date(today);d.setDate(d.getDate()+i);return d});
+const bookings = {};
+const S = { service:null, barber:CONFIG.barbers[0], date:null, slot:null, pay:CONFIG.pays[0], last:null };
+
+function clearServiceAlert(){ $('serviceAlert').classList.remove('show'); $('serviceCard').classList.remove('alert-ring'); }
+function requireService(){
+  if(S.service) return true;
+  $('serviceAlert').classList.add('show'); $('serviceCard').classList.add('alert-ring');
+  $('serviceCard').scrollIntoView({behavior:'smooth',block:'center'});
+  return false;
+}
+
+function isOpenDay(d){ return !CONFIG.closedDays.includes(d.getDay()); }
+function slotsFor(date, barber, service){
+  if(!service || !isOpenDay(date)) return [];
+  if(keyOf(date) === keyOf(dates[CONFIG.fullDayIndex])) return [];
+  const mine = bookings[keyOf(date)+'|'+barber.id] || [];
+  return barber.slots.filter(t => !mine.includes(t));
+}
+
+function renderStatic(){
+  document.title = `${CONFIG.name} | Turnos online`;
+  $('logo').textContent = CONFIG.logo; $('bizName').textContent = CONFIG.name; $('tBiz').textContent = CONFIG.name;
+  $('ig').textContent = '@'+CONFIG.instagram; $('ig').href = 'https://instagram.com/'+CONFIG.instagram;
+  const n = new Date(), mins = n.getHours()*60+n.getMinutes(), open = isOpenDay(n) && mins>=CONFIG.open*60 && mins<CONFIG.close*60;
+  $('status').classList.toggle('open',open);
+  $('statusTxt').textContent = open ? `Abierto hasta ${pad(CONFIG.close)}:00` : `Horario ${pad(CONFIG.open)}:00 a ${pad(CONFIG.close)}:00`;
+
+  const group = (host, items, attr, fn, onPick, needsService=false) => {
+    host.replaceChildren(...items.map(it=>{
+      const b = el('button',{type:'button',className:'opt '+attr.cls});
+      b.setAttribute(attr.role?'aria-checked':'aria-pressed','false');
+      if(attr.role) b.setAttribute('role',attr.role);
+      fn(b,it);
+      b.onclick=()=>{ if(needsService && !requireService()) return; onPick(it); refresh(); };
+      b.dataset.id=it.id;
+      return b;
+    }));
+  };
+  group($('services'), CONFIG.services, {cls:'service'}, (b,s)=>{
+    b.append(el('div',{className:'top'},[el('b',{textContent:s.name}), el('span',{className:'price',textContent:ars(s.price)})]), el('span',{className:'dur',textContent:s.min+' min'}));
+  }, s=>{S.service=s; S.slot=null; clearServiceAlert()}, false);
+  group($('barbers'), CONFIG.barbers, {cls:'barber'}, (b,x)=>{
+    b.append(el('div',{className:'avatar',textContent:x.name[0]}), el('div',{},[el('b',{textContent:x.name}), el('small',{textContent:x.role})]));
+  }, x=>{S.barber=x; S.slot=null}, true);
+  group($('pays'), CONFIG.pays, {cls:'pay',role:'radio'}, (b,p)=>{
+    b.append(el('b',{textContent:p.name}), el('small',{textContent:p.desc}));
+  }, p=>{S.pay=p}, true);
+}
+
+function renderDays(){
+  $('days').replaceChildren(...dates.map(d=>{
+    const k = keyOf(d), open = isOpenDay(d);
+    const n = S.service ? slotsFor(d,S.barber,S.service).length : null;
+    const full = open && n===0;
+    const b = el('button',{type:'button',className:'day'+(full?' full':''),disabled:!open});
+    b.setAttribute('aria-pressed', String(S.date===k));
+    b.append(
+      el('span',{className:'dn',textContent:k===keyOf(today)?'hoy':d.toLocaleDateString('es-AR',{weekday:'short'}).replace('.','')}),
+      el('span',{className:'dd',textContent:d.getDate()}),
+      el('span',{className:'dc',textContent:!open?'cerrado':n===null?'\u00a0':full?'completo':n+' libres'})
+    );
+    b.onclick=()=>{ if(!requireService()) return; S.date=k; S.slot=null; refresh(); };
+    return b;
+  }));
+}
+
+function renderSlots(){
+  const d = dates.find(x=>keyOf(x)===S.date), slots = $('slots'), empty = $('empty');
+  slots.replaceChildren(); empty.hidden = true;
+  $('slotInfo').textContent = d ? longDate(d) : '';
+  if(!S.service){ slots.append(el('p',{className:'hint',textContent:'Elegí un servicio arriba para ver los horarios.'})); return; }
+  if(!d){ slots.append(el('p',{className:'hint',textContent:'Elegí un día.'})); return; }
+  const list = slotsFor(d,S.barber,S.service);
+  if(!list.length){
+    empty.hidden = false;
+    $('emptyTxt').textContent = `${S.barber.name} no tiene lugar para ${S.service.name.toLowerCase()} este día. Probá otro día, otro profesional o pedí lista de espera.`;
+    return;
+  }
+  list.forEach(t=>{
+    const b = el('button',{type:'button',className:'slot',textContent:hm(t)});
+    b.setAttribute('aria-pressed',String(S.slot===t));
+    b.onclick=()=>{ if(!requireService()) return; S.slot=t; refresh(); };
+    slots.append(b);
+  });
+}
+
+function renderSummary(){
+  const d = dates.find(x=>keyOf(x)===S.date);
+  $('sService').textContent = S.service ? `${S.service.name} (${S.service.min} min)` : '-';
+  $('sBarber').textContent = S.barber.name;
+  $('sDate').textContent = d && S.slot!=null ? `${longDate(d)}, ${hm(S.slot)}` : '-';
+  $('sPay').textContent = S.pay.name;
+  $('sTotal').textContent = S.service ? ars(S.service.price) : '-';
+  const steps = [S.service, S.date, S.slot!=null].filter(Boolean).length;
+  $('bar').style.width = (steps/3*100)+'%';
+  $('confirm').disabled = steps<3;
+  $('hint').textContent = !S.service ? 'Empezá eligiendo un servicio.' : !S.date ? 'Ahora elegí un día.' : S.slot==null ? 'Falta elegir un horario.' : 'Completá tus datos y confirmá.';
+}
+
+function syncSelected(){
+  document.querySelectorAll('#services .opt').forEach(b=>b.setAttribute('aria-pressed',String(S.service?.id===b.dataset.id)));
+  document.querySelectorAll('#barbers .opt').forEach(b=>b.setAttribute('aria-pressed',String(S.barber.id===b.dataset.id)));
+  document.querySelectorAll('#pays .opt').forEach(b=>b.setAttribute('aria-checked',String(S.pay.id===b.dataset.id)));
+}
+function refresh(){ syncSelected(); renderDays(); renderSlots(); renderSummary(); }
+
+function firstFreeDay(from){
+  const start = Math.max(0, dates.findIndex(x=>keyOf(x)===from)+1);
+  return dates.slice(start).find(d=>slotsFor(d,S.barber,S.service).length);
+}
+$('otherDay').onclick = ()=>{
+  if(!requireService()) return;
+  const d = firstFreeDay(S.date);
+  if(d){S.date=keyOf(d);S.slot=null;refresh();$('days').querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
+  else $('emptyTxt').textContent='No hay más días libres en las próximas semanas. Escribinos por WhatsApp.';
+};
+const wa = msg => window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
+$('waitBtn').onclick = ()=>{
+  if(!requireService()) return;
+  const d = dates.find(x=>keyOf(x)===S.date);
+  wa(`Hola! Quiero anotarme en lista de espera para ${S.service.name} con ${S.barber.name} el ${longDate(d)}.`);
+};
+
+function validate(){
+  const name = $('name').value.trim(), phone = $('phone').value.replace(/\D/g,'');
+  const nOk = name.length>=3, pOk = phone.length>=8 && phone.length<=11;
+  $('nameErr').textContent = nOk?'':'Ingresá tu nombre completo.';
+  $('phoneErr').textContent = pOk?'':'Ingresá un WhatsApp válido, sin 0 ni 15.';
+  $('name').classList.toggle('bad',!nOk); $('phone').classList.toggle('bad',!pOk);
+  if(!nOk) $('name').focus(); else if(!pOk) $('phone').focus();
+  return nOk && pOk ? {name,phone} : null;
+}
+
+$('confirm').onclick = ()=>{
+  if(!requireService()) return;
+  const c = validate(); if(!c) return;
+  const d = dates.find(x=>keyOf(x)===S.date), note = $('note').value.trim();
+  (bookings[S.date+'|'+S.barber.id] ||= []).push(S.slot);
+  const rows = [['Servicio',S.service.name],['Profesional',S.barber.name],['Fecha',`${longDate(d)}, ${hm(S.slot)}`],['Pago',S.pay.name],['Total',ars(S.service.price)]];
+  S.last = `Hola! Soy ${c.name} (WhatsApp +54 ${c.phone}). Quiero confirmar mi turno en ${CONFIG.name}:\n• Servicio: ${S.service.name}\n• Profesional: ${S.barber.name}\n• Día y hora: ${longDate(d)} a las ${hm(S.slot)}\n• Pago: ${S.pay.name}\n• Total: ${ars(S.service.price)}`+(note?`\n• Aclaración: ${note}`:'');
+  $('dRows').replaceChildren(...rows.map(([a,b])=>el('div',{className:'sum-row'},[el('span',{textContent:a}),el('b',{textContent:b})])));
+  S.slot = null; refresh();
+  $('dlg').showModal();
+};
+$('dWa').onclick = ()=>wa(S.last);
+$('dClose').onclick = ()=>$('dlg').close();
+['name','phone','note'].forEach(id=>$(id).addEventListener('focus',()=>{ if(!S.service){ $(id).blur(); requireService(); } }));
+['name','phone'].forEach(id=>$(id).addEventListener('input',()=>{$(id).classList.remove('bad');$(id+'Err').textContent=''}));
+
+const firstOpen = dates.find(d => isOpenDay(d) && keyOf(d) !== keyOf(dates[CONFIG.fullDayIndex]));
+S.date = keyOf(firstOpen || dates[0]);
+renderStatic(); refresh();
+</script>
+</body>
+</html>
